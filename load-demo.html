@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Load demo case | STI Case History</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
+    button { font: inherit; padding: 0.4rem 0.8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Load demo case</h1>
+    <p>Loads one fictional investigator and one fictional patient with a synthetic STI history into the public SMART sandbox. All data is invented. The sandbox resets every night, so load it again before each demo.</p>
+    <p><button id="load" type="button">Load demo case</button></p>
+    <p id="status"></p>
+    <p><a href="./">Back to the app</a></p>
+  </main>
+  <script>
+    // The SMART launcher reads its data from this open FHIR server.
+    var FHIR_BASE = "https://r4.smarthealthit.org";
+
+    document.getElementById("load").addEventListener("click", function () {
+      var status = document.getElementById("status");
+      status.textContent = "Loading…";
+      fetch("./sti-demo-bundle.json")
+        .then(function (response) { return response.text(); })
+        .then(function (bundle) {
+          // A transaction Bundle: the server saves every resource in it in one request.
+          // PUT with fixed ids means loading twice updates the same records instead of duplicating them.
+          return fetch(FHIR_BASE, {
+            method: "POST",
+            headers: { "content-type": "application/fhir+json" },
+            body: bundle
+          });
+        })
+        .then(function (response) {
+          status.textContent = response.ok
+            ? "Loaded. Sign in as Jordan Rivera, then choose Riley Testcase."
+            : "The server refused the upload (" + response.status + ").";
+        })
+        .catch(function (error) { status.textContent = "Could not reach the server: " + error.message; });
+    });
+  </script>
+</body>
+</html>
