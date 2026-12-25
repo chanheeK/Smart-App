@@ -5,7 +5,7 @@
     {
       "resource": {
         "resourceType": "Practitioner",
-        "id": "sti-demo-investigator",
+        "id": "sti-demo-epi",
         "active": true,
         "name": [
           {
@@ -20,20 +20,20 @@
         "qualification": [
           {
             "code": {
-              "text": "Disease Intervention Specialist, public health (fictional)"
+              "text": "STI epidemiologist, public health agency (fictional)"
             }
           }
         ]
       },
       "request": {
         "method": "PUT",
-        "url": "Practitioner/sti-demo-investigator"
+        "url": "Practitioner/sti-demo-epi"
       }
     },
     {
       "resource": {
         "resourceType": "Patient",
-        "id": "sti-demo-patient",
+        "id": "sti-demo-pt",
         "identifier": [
           {
             "system": "http://example.org/fhir/mrn",
@@ -66,7 +66,7 @@
       },
       "request": {
         "method": "PUT",
-        "url": "Patient/sti-demo-patient"
+        "url": "Patient/sti-demo-pt"
       }
     },
     {
@@ -95,7 +95,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2021-03-10",
         "valueCodeableConcept": {
@@ -140,7 +140,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2023-02-14",
         "valueCodeableConcept": {
@@ -185,7 +185,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2023-02-14",
         "valueString": "1:64"
@@ -214,7 +214,7 @@
           "text": "Treponema pallidum antibody (TP-PA)"
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2023-02-14",
         "valueCodeableConcept": {
@@ -259,7 +259,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2023-05-20",
         "valueString": "1:16"
@@ -295,7 +295,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2023-11-18",
         "valueString": "1:4"
@@ -331,7 +331,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2024-08-22",
         "valueString": "1:2"
@@ -367,7 +367,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2024-08-22",
         "valueCodeableConcept": {
@@ -412,7 +412,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2024-08-22",
         "valueCodeableConcept": {
@@ -457,7 +457,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2026-11-30",
         "valueCodeableConcept": {
@@ -502,7 +502,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2026-11-30",
         "valueString": "1:32"
@@ -538,7 +538,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2026-11-30",
         "valueCodeableConcept": {
@@ -581,7 +581,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "onsetDateTime": "2021-03-12",
         "recordedDate": "2021-03-12",
@@ -616,7 +616,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "onsetDateTime": "2023-02-14",
         "recordedDate": "2023-02-14",
@@ -651,7 +651,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "onsetDateTime": "2026-11-30",
         "recordedDate": "2026-11-30"
@@ -671,7 +671,7 @@
           "text": "Doxycycline 100 mg oral capsule"
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "authoredOn": "2021-03-12",
         "dosageInstruction": [
@@ -695,7 +695,7 @@
           "text": "Benzathine penicillin G 2.4 million units injection"
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "authoredOn": "2023-02-14",
         "dosageInstruction": [
@@ -735,7 +735,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2022-06-08",
         "valueQuantity": {
@@ -774,7 +774,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2022-06-08",
         "valueQuantity": {
@@ -813,7 +813,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2022-06-08",
         "valueQuantity": {
@@ -852,7 +852,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2025-04-03",
         "valueQuantity": {
@@ -891,7 +891,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2025-04-03",
         "valueQuantity": {
@@ -930,7 +930,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "effectiveDateTime": "2026-11-30",
         "valueQuantity": {
@@ -967,7 +967,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "onsetDateTime": "2022-01-15",
         "recordedDate": "2022-01-15"
@@ -1001,7 +1001,7 @@
           ]
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "onsetDateTime": "2025-04-03",
         "recordedDate": "2025-04-03"
@@ -1021,7 +1021,7 @@
           "text": "Albuterol 90 mcg/actuation inhaler"
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "authoredOn": "2022-01-15",
         "dosageInstruction": [
@@ -1045,7 +1045,7 @@
           "text": "Atorvastatin 20 mg oral tablet"
         },
         "subject": {
-          "reference": "Patient/sti-demo-patient"
+          "reference": "Patient/sti-demo-pt"
         },
         "authoredOn": "2025-04-03",
         "dosageInstruction": [

@@ -44,7 +44,7 @@
   </header>
 
   <main>
-    <!-- Shown before sign-in: the investigator picks a case to review. -->
+    <!-- Shown before sign-in: the epidemiologist picks a case to review. -->
     <section id="signed-out">
       <div class="card">
         <h2>My assigned cases</h2>
@@ -57,7 +57,7 @@
               <td>2026-11-30</td>
               <td>Syphilis</td>
               <td>eCR: RPR reactive, titer 1:32. Prior history and treatment not in report.</td>
-              <td><a class="btn" href="./launch.html?patient=sti-demo-patient&amp;practitioner=sti-demo-investigator">Review history</a></td>
+              <td><a class="btn" href="./launch.html?patient=sti-demo-pt&amp;practitioner=sti-demo-epi">Review history</a></td>
             </tr>
           </tbody>
         </table>
@@ -165,7 +165,7 @@
     });
 
     function load(client) {
-      // fhirUser is the signed-in user (the investigator). client.patient.id is the chosen patient.
+      // fhirUser is the signed-in user (the epidemiologist). client.patient.id is the chosen patient.
       document.getElementById("signed-in").textContent = "Signed in as " + client.getFhirUser();
       var id = client.patient.id;
       var searches = SOURCES.map(function (source) {
@@ -392,7 +392,7 @@
         subject: { reference: "urn:uuid:" + patient.id },
         date: new Date().toISOString(),
         title: "STI case transfer",
-        author: [{ display: "STI Case History app (public health investigator)" }],
+        author: [{ display: "STI Case History app (public health epidemiologist)" }],
         section: [
           section("Problems", "11450-4", diagnoses),
           section("Allergies and intolerances", "48765-2", byType("Allergy")),
