@@ -30,6 +30,7 @@
     .Test { background: #e3eefc; color: #0b4a8f; }
     .Diagnosis { background: #fdecd8; color: #7a3e00; }
     .Treatment { background: #e0f3e5; color: #1b6e2d; }
+    .Allergy { background: #fbe0e0; color: #8a1f1f; }
     .notice { background: #fff8e1; border: 1px solid #e6c200; }
     textarea { width: 100%; min-height: 4.5rem; font: inherit; font-size: 0.85rem; }
     #passcode { font-size: 1.15rem; font-weight: 600; }
@@ -119,14 +120,23 @@
   </main>
 
   <script>
-    // Matches words in record names. A production version would use code value sets (LOINC, SNOMED CT, RxNorm).
+    // STI filter, step 1: codes from the CSTE Reportable Condition Trigger Codes (RCTC), the same codes
+    // electronic case reporting uses. rctc-sti-codes.json holds the LOINC, SNOMED CT, ICD-10-CM and RxNorm codes
+    // for syphilis, chlamydia, gonorrhea, chancroid and HIV.
+    var RCTC_CODES = new Set();
+    fetch("./rctc-sti-codes.json").then(function (r) { return r.json(); })
+      .then(function (data) { RCTC_CODES = new Set(data.codes); renderTimeline(); })
+      .catch(function () { /* keep the keyword step only */ });
+
+    // Step 2, for records with no coded value: words in the record name.
     var STI_KEYWORDS = ["syphilis", "treponem", "rpr", "vdrl", "chlamydia", "gonorrh", "neisseria",
       "trichomon", "herpes", "hiv", "penicillin", "ceftriaxone", "doxycycline", "azithromycin"];
 
     var SOURCES = [
       { label: "Lab results", resource: "Observation", query: "Observation?category=laboratory&patient=", toRow: observationRow },
       { label: "Diagnoses", resource: "Condition", query: "Condition?patient=", toRow: conditionRow },
-      { label: "Prescriptions", resource: "MedicationRequest", query: "MedicationRequest?patient=", toRow: medicationRow }
+      { label: "Prescriptions", resource: "MedicationRequest", query: "MedicationRequest?patient=", toRow: medicationRow },
+      { label: "Allergies", resource: "AllergyIntolerance", query: "AllergyIntolerance?patient=", toRow: allergyRow }
     ];
 
     var rows = [];
@@ -208,6 +218,13 @@
             badge.className = "badge " + row.type;
             badge.textContent = value;
             td.appendChild(badge);
+            var how = stiMatch(row);
+            if (stiOnly && how) {
+              var note = document.createElement("div");
+              note.className = "muted small";
+              note.textContent = "STI match: " + how;
+              td.appendChild(note);
+            }
           } else {
             td.textContent = value;
           }
@@ -220,9 +237,17 @@
       empty.textContent = stiOnly ? "No STI-related records found in this EHR." : "No records found in this EHR.";
     }
 
-    function isSti(row) {
+    function isSti(row) { return stiMatch(row) !== ""; }
+
+    // Returns how the record matched: "RCTC code", "keyword", or "" for no match.
+    function stiMatch(row) {
+      if (row.codes.some(function (code) { return RCTC_CODES.has(code); })) return "RCTC code";
       var text = (row.name + " " + row.detail).toLowerCase();
-      return STI_KEYWORDS.some(function (word) { return text.indexOf(word) !== -1; });
+      return STI_KEYWORDS.some(function (word) { return text.indexOf(word) !== -1; }) ? "keyword" : "";
+    }
+
+    function codesOf(codeable) {
+      return ((codeable && codeable.coding) || []).map(function (c) { return String(c.code); });
     }
 
     function observationRow(o) {
@@ -231,6 +256,7 @@
         type: "Test",
         name: codeText(o.code) || "Unnamed test",
         detail: observationValue(o),
+        codes: codesOf(o.code),
         resource: o
       };
     }
@@ -250,6 +276,7 @@
         type: "Diagnosis",
         name: codeText(c.code) || "Unnamed condition",
         detail: c.clinicalStatus ? codeText(c.clinicalStatus) : "status not recorded",
+        codes: codesOf(c.code),
         resource: c
       };
     }
@@ -261,7 +288,19 @@
         type: "Treatment",
         name: codeText(m.medicationCodeableConcept) || (m.medicationReference && m.medicationReference.display) || "Unnamed medication",
         detail: [m.status, dose].filter(Boolean).join(" · ") || "status not recorded",
+        codes: codesOf(m.medicationCodeableConcept),
         resource: m
+      };
+    }
+
+    function allergyRow(a) {
+      return {
+        date: day(a.onsetDateTime || a.recordedDate),
+        type: "Allergy",
+        name: codeText(a.code) || "Unnamed allergy",
+        detail: [a.clinicalStatus && codeText(a.clinicalStatus), a.criticality && "criticality " + a.criticality].filter(Boolean).join(" · ") || "status not recorded",
+        codes: codesOf(a.code),
+        resource: a
       };
     }
 
@@ -356,7 +395,7 @@
         author: [{ display: "STI Case History app (public health investigator)" }],
         section: [
           section("Problems", "11450-4", diagnoses),
-          section("Allergies and intolerances", "48765-2", []),
+          section("Allergies and intolerances", "48765-2", byType("Allergy")),
           section("Medications", "10160-0", treatments),
           section("Results", "30954-2", tests)
         ]
@@ -365,7 +404,7 @@
         resourceType: "Bundle",
         type: "document",
         timestamp: new Date().toISOString(),
-        entry: [entry(composition), entry(patient)].concat(diagnoses, treatments, tests)
+        entry: [entry(composition), entry(patient)].concat(diagnoses, treatments, tests, byType("Allergy"))
       };
     }
 
