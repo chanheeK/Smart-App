@@ -5,19 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | STI Case History</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1f2328; background: #f5f7fa; }
+    main { max-width: 36rem; margin: 4rem auto; background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 1.5rem 2rem; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Starting sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in, choose a patient, then the sandbox sends you back here.</p>
+    <h1>Connecting to the EHR…</h1>
+    <p>You are going to the EHR's sign-in page. Sign in, then approve read-only access to this patient's records.</p>
     <p id="error"></p>
   </main>
   <script>
     // Provider standalone launch against the SMART Health IT R4 sandbox.
-    // The 2 below tells the sandbox to show a clinician login, then a patient picker.
-    // The sandbox has no public health user type, so a clinician account stands in for an investigator.
+    // Slot 0 = 2: clinician login. The sandbox has no public health user type,
+    // so a clinician account stands in for an investigator.
+    // Slots 1 and 2 = patient and practitioner ids. When the investigator opens a case
+    // from the case list, the case's patient is passed here. Left empty, the sandbox shows its own pickers.
+    var params = new URLSearchParams(location.search);
     var launchOptions = [
-      2, "", "", "AUTO",
+      2, params.get("patient") || "", params.get("practitioner") || "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""

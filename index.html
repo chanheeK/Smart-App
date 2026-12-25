@@ -5,67 +5,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>STI Case History | SMART App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; line-height: 1.45; padding: 0 1rem; color: #1f2328; }
-    h1 { margin-bottom: 0.2rem; }
-    h2 { font-size: 1.1rem; margin: 1.5rem 0 0.3rem; }
-    .muted { color: #555; }
-    .error { color: #8a1f1f; }
-    .notice { background: #fff8e1; border: 1px solid #e6c200; padding: 0.75rem 1rem; border-radius: 6px; margin-top: 1.5rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
-    th { background: #f4f4f4; }
-    .type { font-weight: 600; white-space: nowrap; }
-    .Test { color: #0b5394; }
-    .Diagnosis { color: #7a3e00; }
-    .Treatment { color: #1b6e2d; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1f2328; background: #f5f7fa; line-height: 1.45; }
+    header { background: #12355b; color: #fff; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    header strong { font-size: 1.15rem; }
+    .tag { background: #ffd666; color: #3d2e00; border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.8rem; font-weight: 600; }
+    main { max-width: 60rem; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 1.1rem 1.4rem; margin-bottom: 1rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+    .muted { color: #5b6573; }
+    .small { font-size: 0.85rem; }
+    .error { color: #a11d1d; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #e8ecf1; vertical-align: top; }
+    th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: #5b6573; }
+    .btn { display: inline-block; background: #1f5fa8; color: #fff; border: 0; border-radius: 6px; padding: 0.45rem 0.9rem; text-decoration: none; font: inherit; cursor: pointer; }
+    .btn.secondary { background: #fff; color: #1f5fa8; border: 1px solid #1f5fa8; }
+    .stats { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .stat { flex: 1; min-width: 10rem; border: 1px solid #e8ecf1; border-radius: 8px; padding: 0.7rem 0.9rem; }
+    .stat b { display: block; font-size: 1.5rem; }
+    .badge { display: inline-block; border-radius: 4px; padding: 0.05rem 0.45rem; font-size: 0.8rem; font-weight: 600; }
+    .Test { background: #e3eefc; color: #0b4a8f; }
+    .Diagnosis { background: #fdecd8; color: #7a3e00; }
+    .Treatment { background: #e0f3e5; color: #1b6e2d; }
+    .notice { background: #fff8e1; border: 1px solid #e6c200; }
+    textarea { width: 100%; min-height: 4.5rem; font: inherit; font-size: 0.85rem; }
+    #passcode { font-size: 1.15rem; font-weight: 600; }
+    .row-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>STI Case History</h1>
-    <p class="muted">For public health disease investigators: past test results, diagnoses, and treatments from the provider's EHR, in one timeline.</p>
+  <header>
+    <strong>STI Case History</strong>
+    <span class="tag">Demo · synthetic data</span>
+  </header>
 
+  <main>
+    <!-- Shown before sign-in: the investigator picks a case to review. -->
     <section id="signed-out">
-      <p><a href="./launch.html">Sign in to the SMART sandbox</a></p>
+      <div class="card">
+        <h2>My assigned cases</h2>
+        <p class="muted small">In practice this list would come from the surveillance system (for example, MEDSS). Opening a case signs you in to the provider's EHR for that patient only.</p>
+        <table>
+          <thead><tr><th>Case</th><th>Reported</th><th>Condition</th><th>Report details</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>DEMO-STI-0001<br><span class="muted small">Riley Testcase · M · 1994</span></td>
+              <td>2026-11-30</td>
+              <td>Syphilis</td>
+              <td>eCR: RPR reactive, titer 1:32. Prior history and treatment not in report.</td>
+              <td><a class="btn" href="./launch.html?patient=sti-demo-patient&amp;practitioner=sti-demo-investigator">Review history</a></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted small">Demo data missing? The sandbox resets nightly. <a href="./load-demo.html">Reload demo data</a></p>
+      </div>
+      <div class="card">
+        <h2>Look up another patient</h2>
+        <p class="muted small">Sign in with any sandbox clinician account and choose a patient from the sandbox.</p>
+        <a class="btn secondary" href="./launch.html">Sign in and choose a patient</a>
+      </div>
     </section>
 
+    <!-- Shown after sign-in. -->
     <section id="record" hidden>
-      <p class="muted" id="signed-in"></p>
+      <div class="card">
+        <div class="row-head">
+          <div>
+            <h2 id="identity"></h2>
+            <span class="muted small" id="signed-in"></span>
+          </div>
+          <a class="btn secondary" href="./" id="sign-out">Back to case list</a>
+        </div>
+      </div>
 
-      <h2>Patient</h2>
-      <p id="identity"></p>
+      <div class="card">
+        <h2>Records retrieved from this EHR</h2>
+        <div class="stats" id="sources"></div>
+      </div>
 
-      <h2>Data sources</h2>
-      <ul id="sources"></ul>
+      <div class="card">
+        <div class="row-head">
+          <h2>History timeline</h2>
+          <label class="small"><input type="checkbox" id="sti-only"> Show STI-related records only</label>
+        </div>
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Record</th><th>Details</th></tr></thead>
+          <tbody id="timeline"></tbody>
+        </table>
+        <p id="empty" class="muted" hidden></p>
+      </div>
 
-      <h2>History timeline</h2>
-      <label><input type="checkbox" id="sti-only"> Show STI-related records only</label>
-      <table>
-        <thead><tr><th>Date</th><th>Type</th><th>Record</th><th>Details</th></tr></thead>
-        <tbody id="timeline"></tbody>
-      </table>
-      <p id="empty" class="muted" hidden></p>
+      <div class="card">
+        <h2>Transfer case to another jurisdiction</h2>
+        <p class="muted small">When the patient moves to another state, health departments don't share a surveillance system, so records are usually faxed. Instead, share the STI-related records as an encrypted SMART Health Link. The link expires in 24 hours and needs a passcode: send the QR code or link, then give the passcode by phone after confirming who is receiving it. Demo only: the encrypted file is stored on a public test server.</p>
+        <button class="btn" id="share" type="button">Create transfer link</button>
+        <p id="share-status" class="muted small"></p>
+        <p id="passcode" hidden></p>
+        <textarea id="share-link" hidden readonly></textarea>
+        <div id="qr"></div>
+      </div>
 
-      <p class="notice">This view shows records from this one EHR only. Records from other facilities do not appear here. A missing record does not mean the patient had no past infection or treatment. Medication entries are prescriptions, not confirmed administration.</p>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <div class="card notice small">
+        This view shows records from this one EHR only. Records from other facilities do not appear here.
+        A missing record does not mean the patient had no past infection or treatment.
+        Medication entries are prescriptions, not confirmed administration.
+      </div>
     </section>
 
     <p id="error" class="error" hidden></p>
   </main>
+
   <script>
     // Matches words in record names. A production version would use code value sets (LOINC, SNOMED CT, RxNorm).
     var STI_KEYWORDS = ["syphilis", "treponem", "rpr", "vdrl", "chlamydia", "gonorrh", "neisseria",
       "trichomon", "herpes", "hiv", "penicillin", "ceftriaxone", "doxycycline", "azithromycin"];
 
     var SOURCES = [
-      { label: "Lab results (Observation)", query: "Observation?category=laboratory&patient=", toRow: observationRow },
-      { label: "Diagnoses (Condition)", query: "Condition?patient=", toRow: conditionRow },
-      { label: "Prescriptions (MedicationRequest)", query: "MedicationRequest?patient=", toRow: medicationRow }
+      { label: "Lab results", resource: "Observation", query: "Observation?category=laboratory&patient=", toRow: observationRow },
+      { label: "Diagnoses", resource: "Condition", query: "Condition?patient=", toRow: conditionRow },
+      { label: "Prescriptions", resource: "MedicationRequest", query: "MedicationRequest?patient=", toRow: medicationRow }
     ];
 
     var rows = [];
+    var patient = null;
+    // Public SMART Health Link demo server used in the course. A real deployment would host its own.
+    var SHL_SERVER = "https://api.vaxx.link/api/shl";
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error");
 
@@ -81,10 +148,15 @@
       location.href = "./";
     });
     document.getElementById("sti-only").addEventListener("change", renderTimeline);
+    document.getElementById("share").addEventListener("click", function () {
+      createTransferLink().catch(function (error) {
+        document.getElementById("share-status").textContent = error.message || String(error);
+      });
+    });
 
     function load(client) {
       // fhirUser is the signed-in user (the investigator). client.patient.id is the chosen patient.
-      document.getElementById("signed-in").textContent = "Signed in as: " + client.getFhirUser();
+      document.getElementById("signed-in").textContent = "Signed in as " + client.getFhirUser();
       var id = client.patient.id;
       var searches = SOURCES.map(function (source) {
         // pageLimit 0 follows every "next" link, so older records are not cut off.
@@ -94,19 +166,26 @@
       });
 
       return Promise.all([client.patient.read()].concat(searches)).then(function (results) {
-        showPatient(results[0]);
-        var list = document.getElementById("sources");
+        patient = results[0];
+        showPatient(patient);
+        var box = document.getElementById("sources");
         results.slice(1).forEach(function (result) {
-          var li = document.createElement("li");
+          var stat = document.createElement("div");
+          stat.className = "stat";
           if (result.error) {
             // A failed search is shown as a failure, never as "no records".
-            li.className = "error";
-            li.textContent = result.source.label + ": could not load (" + (result.error.message || result.error) + ")";
+            stat.innerHTML = "<b class='error'>!</b>";
+            stat.append(result.source.label + ": could not load");
           } else {
-            li.textContent = result.source.label + ": " + (result.items.length ? result.items.length + " found" : "no records in this EHR");
+            stat.innerHTML = "<b>" + result.items.length + "</b>";
+            stat.append(result.items.length ? result.source.label : result.source.label + ": no records in this EHR");
             result.items.forEach(function (item) { rows.push(result.source.toRow(item)); });
           }
-          list.appendChild(li);
+          var src = document.createElement("div");
+          src.className = "muted small";
+          src.textContent = result.source.resource;
+          stat.appendChild(src);
+          box.appendChild(stat);
         });
         rows.sort(function (a, b) { return b.date.localeCompare(a.date); });
         document.getElementById("signed-out").hidden = true;
@@ -124,8 +203,14 @@
         var tr = document.createElement("tr");
         [row.date || "date not recorded", row.type, row.name, row.detail].forEach(function (value, i) {
           var td = document.createElement("td");
-          td.textContent = value;
-          if (i === 1) td.className = "type " + row.type;
+          if (i === 1) {
+            var badge = document.createElement("span");
+            badge.className = "badge " + row.type;
+            badge.textContent = value;
+            td.appendChild(badge);
+          } else {
+            td.textContent = value;
+          }
           tr.appendChild(td);
         });
         body.appendChild(tr);
@@ -145,12 +230,15 @@
         date: day(o.effectiveDateTime || (o.effectivePeriod && o.effectivePeriod.start) || o.issued),
         type: "Test",
         name: codeText(o.code) || "Unnamed test",
-        detail: observationValue(o)
+        detail: observationValue(o),
+        resource: o
       };
     }
 
     function observationValue(o) {
-      if (o.valueQuantity && o.valueQuantity.value != null) return o.valueQuantity.value + " " + (o.valueQuantity.unit || "");
+      if (o.valueQuantity && o.valueQuantity.value != null) {
+        return Math.round(o.valueQuantity.value * 100) / 100 + " " + (o.valueQuantity.unit || "");
+      }
       if (o.valueCodeableConcept) return codeText(o.valueCodeableConcept);
       if (o.valueString) return o.valueString;
       return "result not recorded";
@@ -161,7 +249,8 @@
         date: day(c.onsetDateTime || c.recordedDate),
         type: "Diagnosis",
         name: codeText(c.code) || "Unnamed condition",
-        detail: c.clinicalStatus ? codeText(c.clinicalStatus) : "status not recorded"
+        detail: c.clinicalStatus ? codeText(c.clinicalStatus) : "status not recorded",
+        resource: c
       };
     }
 
@@ -171,7 +260,8 @@
         date: day(m.authoredOn),
         type: "Treatment",
         name: codeText(m.medicationCodeableConcept) || (m.medicationReference && m.medicationReference.display) || "Unnamed medication",
-        detail: [m.status, dose].filter(Boolean).join(" · ") || "status not recorded"
+        detail: [m.status, dose].filter(Boolean).join(" · ") || "status not recorded",
+        resource: m
       };
     }
 
@@ -199,6 +289,106 @@
       if (name.text) return name.text;
       var given = Array.isArray(name.given) ? name.given.join(" ") : "";
       return (given + " " + (name.family || "")).trim() || "Name not recorded";
+    }
+
+    // SMART Health Link: put the STI-related records in a document Bundle, encrypt it with a new random key,
+    // upload only the encrypted file, then share a link that carries the key.
+    // Spec: https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+    async function createTransferLink() {
+      var status = document.getElementById("share-status");
+      var shared = rows.filter(isSti);
+      if (!shared.length) {
+        status.textContent = "No STI-related records to share for this patient.";
+        return;
+      }
+      status.textContent = "Encrypting…";
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(caseBundle(shared))))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
+
+      // Second factor: a 6-digit passcode the receiver must enter, given outside the link.
+      var passcode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+      var exp = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+
+      status.textContent = "Uploading the encrypted file…";
+      var created = await fetch(SHL_SERVER, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ passcode: passcode, exp: exp })
+      });
+      if (!created.ok) throw new Error("Could not create a link (" + created.status + ").");
+      var shl = await created.json();
+      var uploaded = await fetch(SHL_SERVER + "/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: { "content-type": "application/fhir+json", authorization: "Bearer " + shl.managementToken },
+        body: token
+      });
+      if (!uploaded.ok) throw new Error("Could not upload the encrypted file (" + uploaded.status + ").");
+
+      // The label can be read without the key, so it carries no patient name.
+      var payload = { url: SHL_SERVER + "/" + shl.id, key: base64url(keyBytes), exp: exp, flag: "P", label: "STI case transfer (demo)" };
+      var viewer = "https://viewer.tcpdev.org/shlink.html#shlink:/" + base64url(JSON.stringify(payload));
+
+      var box = document.getElementById("share-link");
+      box.hidden = false;
+      box.value = viewer;
+      var code = document.getElementById("passcode");
+      code.hidden = false;
+      code.textContent = "Passcode (give by phone): " + passcode;
+      var qr = document.getElementById("qr");
+      qr.textContent = "";
+      new QRCode(qr, { text: viewer, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+      status.textContent = shared.length + " STI-related records shared. Expires in 24 hours.";
+    }
+
+    function caseBundle(shared) {
+      var byType = function (type) { return shared.filter(function (r) { return r.type === type; }).map(function (r) { return entry(r.resource); }); };
+      var tests = byType("Test"), diagnoses = byType("Diagnosis"), treatments = byType("Treatment");
+      var composition = {
+        resourceType: "Composition",
+        status: "final",
+        type: loinc("60591-5", "Patient summary Document"),
+        subject: { reference: "urn:uuid:" + patient.id },
+        date: new Date().toISOString(),
+        title: "STI case transfer",
+        author: [{ display: "STI Case History app (public health investigator)" }],
+        section: [
+          section("Problems", "11450-4", diagnoses),
+          section("Allergies and intolerances", "48765-2", []),
+          section("Medications", "10160-0", treatments),
+          section("Results", "30954-2", tests)
+        ]
+      };
+      return {
+        resourceType: "Bundle",
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: [entry(composition), entry(patient)].concat(diagnoses, treatments, tests)
+      };
+    }
+
+    function entry(resource) {
+      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
+    }
+
+    function section(title, code, entries) {
+      var s = { title: title, code: loinc(code, title) };
+      if (entries.length) s.entry = entries.map(function (e) { return { reference: e.fullUrl }; });
+      else s.emptyReason = { text: "Not included: this link shares STI-related records only" };
+      return s;
+    }
+
+    function loinc(code, display) {
+      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
+    }
+
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (b) { binary += String.fromCharCode(b); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
     }
 
     function showError(error) {
