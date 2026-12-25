@@ -80,6 +80,23 @@ The code is in `index.html`: the `SOURCES` list defines the requests, `load()` s
 4. `index.html` calls `FHIR.oauth2.ready()`. fhirclient checks `state`, sends the code and the PKCE code verifier to the token endpoint, and receives an access token with the granted scopes and the patient ID.
 5. `ready()` returns a client. `client.getFhirUser()` is the signed-in user and `client.patient.id` is the patient. Every `client.request()` sends the access token as `Authorization: Bearer ...`.
 
+```mermaid
+sequenceDiagram
+    participant I as Investigator
+    participant A as STI Case History app
+    participant S as SMART sandbox (sign-in)
+    participant F as FHIR server
+    I->>A: Click Review history (launch.html)
+    A->>S: authorize(): client ID, scopes, PKCE challenge, state
+    S->>I: Sign-in and Approve screens
+    S->>A: Redirect to index.html with authorization code
+    A->>S: ready(): code + PKCE verifier
+    S->>A: Access token + patient ID
+    A->>F: GET Patient, Observation, Condition, MedicationRequest, AllergyIntolerance (Bearer token)
+    F->>A: FHIR resources
+    A->>I: Timeline and STI filter
+```
+
 ## Requirement 4: Accurate and understandable information
 
 - **Record counts:** each resource type shows the number found, "no records in this EHR", or "could not load". A failed request is never shown as an empty list.
@@ -92,7 +109,7 @@ The code is in `index.html`: the `SOURCES` list defines the requests, `load()` s
 
 - **Synthetic data:** the sandbox patients are synthetic. The demo case (investigator Jordan Rivera, patient Riley Testcase) is invented and loaded from `sti-demo-bundle.json` by `load-demo.html`.
 - **Read-only access:** all requested scopes are `.read`. The app cannot create, change, or delete records.
-- **Secrets:** the app has no client secret and no passwords. The access token is kept by fhirclient in the browser's `sessionStorage` for the current tab only. It is not written to the repository, the page, or any file. "Back to case list" clears it.
+- **Secrets:** the app has no client secret and no passwords. The access token is kept by fhirclient in the browser's `sessionStorage` for the current tab only. It is not written to the repository, the page, or any file. "Back to case list" clears it. The demo video does not show token values.
 - **Limitations:**
   - Shows records from one EHR only.
   - Prescriptions are shown, not confirmed administration.
@@ -108,7 +125,7 @@ This app is for investigators, not patients, so it may not meet the patient-faci
 
 **Use case:** when a patient with an STI moves to another state, the case is transferred to that state's STI program. STI programs share case information across states through ICCR (Interstate Communication Control Record) contacts, now listed on CSTE's HIV-STI out-of-jurisdiction contact board. The initiating investigator gathers locating, medical, and risk information for their own ICCR contact, who sends it to the receiving jurisdiction by a method that jurisdiction accepts.
 
-**What it shares:** the medical part only: STI-related tests, diagnoses, prescriptions, and allergies, as an FHIR document Bundle. General records (for example, cholesterol or bronchitis) are left out.
+**What it shares:** the medical part only: STI-related tests, diagnoses, prescriptions, and allergies, as a FHIR document Bundle. General records (for example, cholesterol or bronchitis) are left out.
 
 **How it works:** clicking **Create transfer link** encrypts the Bundle with a new random key, uploads only the encrypted file, and shows a SMART Health Link, a QR code, and a 6-digit passcode. The key is inside the link and never sent to the server. The link expires in 24 hours. The passcode is given separately; a wrong passcode is rejected and attempts are limited. The link label contains no patient name.
 
