@@ -82,19 +82,47 @@ The code is in `index.html`: the `SOURCES` list defines the requests, `load()` s
 
 ```mermaid
 sequenceDiagram
-    participant I as Investigator
-    participant A as STI Case History app
-    participant S as SMART sandbox (sign-in)
-    participant F as FHIR server
-    I->>A: Click Review history (launch.html)
-    A->>S: authorize(): client ID, scopes, PKCE challenge, state
-    S->>I: Sign-in and Approve screens
-    S->>A: Redirect to index.html with authorization code
-    A->>S: ready(): code + PKCE verifier
-    S->>A: Access token + patient ID
-    A->>F: GET Patient, Observation, Condition, MedicationRequest, AllergyIntolerance (Bearer token)
-    F->>A: FHIR resources
-    A->>I: Timeline and STI filter
+    autonumber
+    actor I as Disease investigator
+    participant L as launch.html (GitHub Pages)
+    participant S as SMART sandbox (auth)
+    participant X as index.html (GitHub Pages)
+    participant F as SMART Health IT R4 FHIR
+    participant J as jose (CDN)
+    participant V as api.vaxx.link
+
+    Note over I,F: Sign-in
+    I->>X: Review history on assigned case
+    X->>L: Open launch.html?patient=...&practitioner=...
+    L->>S: authorize(), launch type 2, patient/*.read scopes, PKCE, state
+    S-->>I: Investigator login + approve scopes
+    S->>X: Redirect to index.html with ?code
+    X->>S: ready(): exchange code + PKCE verifier
+    S-->>X: access_token + patient ID in context
+
+    Note over I,F: Case history
+    X->>F: Patient/{id}
+    X->>F: Observation?category=laboratory, Condition, MedicationRequest, AllergyIntolerance ?patient={id} (all pages)
+    F-->>X: Resources
+    X->>X: Count per type, sort by date, build timeline
+    X-->>I: Record counts + history timeline
+
+    Note over I,F: STI filter
+    I->>X: Show STI-related records only
+    X->>X: Match RCTC codes (rctc-sti-codes.json), keyword fallback
+    X-->>I: STI rows with match type
+
+    Note over I,V: Case transfer link
+    I->>X: Create transfer link
+    X->>X: STI rows to FHIR document Bundle (Composition)
+    X->>J: CompactEncrypt(Bundle), alg=dir, enc=A256GCM
+    J-->>X: JWE + random key
+    X->>V: POST /api/shl {passcode, exp}
+    V-->>X: {id, managementToken}
+    X->>V: POST /api/shl/{id}/file, body: JWE
+    V-->>X: 200 OK
+    X->>X: Build SHL payload {url, key, exp, flag P, label}
+    X-->>I: Viewer link + QR code + 6-digit passcode
 ```
 
 ## Requirement 4: Accurate and understandable information
