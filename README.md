@@ -1,6 +1,6 @@
 # STI Case History
 
-A SMART on FHIR app for public health disease investigators. It shows a patient's past STI test results, diagnoses, prescriptions, and allergies from the provider's EHR in one timeline, so an investigator can tell a new infection from a past one without calling the provider.
+A SMART on FHIR app for public health disease investigators. It shows a patient's past STI test results, diagnoses, prescriptions, and allergies from the provider's EHR in one timeline, so an investigator can tell a new infection from a past one without calling or visiting the provider.
 
 - **App:** https://chanheek.github.io/sti-case-history/
 - **Repository:** https://github.com/chanheeK/sti-case-history
