@@ -84,7 +84,7 @@
 
       <div class="card">
         <h2>Records retrieved from this EHR</h2>
-        <div class="stats" id="sources"></div>
+        <div class="stats" id="sources"><p class="muted" id="loading">Loading records from the EHR…</p></div>
       </div>
 
       <div class="card">
@@ -179,6 +179,8 @@
         patient = results[0];
         showPatient(patient);
         var box = document.getElementById("sources");
+        // Requests are done: replace the loading message with the counts.
+        box.textContent = "";
         results.slice(1).forEach(function (result) {
           var stat = document.createElement("div");
           stat.className = "stat";
@@ -434,6 +436,8 @@
       var node = document.getElementById("error");
       node.hidden = false;
       node.textContent = (error && error.message) || String(error);
+      var loading = document.getElementById("loading");
+      if (loading) loading.remove();
     }
   </script>
 </body>
